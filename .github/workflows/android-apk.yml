@@ -1,6 +1,10 @@
 name: Build Android APK
 on:
+  push:
+    branches: [main, master]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -26,7 +30,15 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk shap-khela.apk
       - uses: actions/upload-artifact@v4
         with:
           name: shapkhela-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: shap-khela.apk
+      - name: Publish APK to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Shap khela build ${{ github.run_number }}
+          files: shap-khela.apk
