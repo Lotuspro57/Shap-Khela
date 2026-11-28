@@ -55,13 +55,12 @@ body {
   padding-block: 8px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  background: var(--panel); border-bottom: 1px solid var(--panel-line);
+  background: var(--panel); border-top: 1px solid var(--panel-line);
 }
 .tier { flex: 1 1 150px; max-width: 240px; min-width: 130px; display: flex; flex-direction: column; gap: 4px; }
 .tier-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .tier-name { font: 400 13px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--tier); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lv { font: 500 12px var(--font-data); color: var(--muted); white-space: nowrap; }
-.status { font: 700 11px var(--font-data); letter-spacing: 0.08em; text-transform: uppercase; color: #8fe3ff; margin-left: auto; white-space: nowrap; }
 .bar { height: 8px; border-radius: 5px; background: var(--panel-line); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width 160ms ease-out; }
 #xpFill { background: var(--tier); }
@@ -106,14 +105,14 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
   position: absolute; inset: 0; display: flex; padding: 16px;
   background: rgba(8, 13, 26, 0.78); backdrop-filter: blur(3px); overflow: auto;
 }
-.ov-card { margin: auto; width: 100%; max-width: 580px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ov-card { margin: auto; width: 100%; max-width: 820px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .ov-kicker { margin: 0; font: 500 12px/1 var(--font-data); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
 .ov-card h2 { margin: 0; font: 400 clamp(26px, 6vw, 40px)/1.05 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; text-wrap: balance; color: var(--tier); }
 .ov-card p { margin: 0; color: var(--muted); font-size: 15px; text-wrap: balance; }
-.ov-stats { display: flex; gap: 26px; }
+.ov-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 26px; }
 .ov-stats div span { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .ov-stats div b { font: 700 26px/1.2 var(--font-data); font-variant-numeric: tabular-nums; }
-.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; width: 100%; text-align: left; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; width: 100%; text-align: left; }
 .lg { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .lg h3 { margin: 0 0 6px; font: 500 11px var(--font-data); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
 .lg.bad h3 { color: var(--danger); }
@@ -139,6 +138,20 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
 .dpad .down { grid-column: 2; grid-row: 2; }
 .dpad .right { grid-column: 3; grid-row: 2; }
 
+.chips { position: absolute; top: 10px; left: max(12px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; z-index: 1; }
+.chip { font: 700 12px/1 var(--font-data); letter-spacing: 0.04em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; color: var(--c); background: rgba(11, 18, 34, 0.82); border: 1px solid var(--c); }
+.seg { display: inline-flex; border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; }
+.seg button { font: 600 14px/1 var(--font-body); color: var(--muted); background: var(--bg); border: 0; min-height: 40px; padding: 0 18px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--panel-line); }
+.seg button[aria-checked="true"] { background: var(--tier); color: var(--on-accent); }
+.seg button:focus-visible { outline: 2px solid var(--tier); outline-offset: -2px; }
+.scorecard { width: 100%; max-width: 420px; }
+.sc { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sc li { display: flex; align-items: baseline; gap: 10px; padding: 4px 8px; border-radius: 8px; font-size: 14px; }
+.sc li span { color: var(--muted); width: 16px; font: 500 12px var(--font-data); }
+.sc li b { font: 700 15px var(--font-data); font-variant-numeric: tabular-nums; min-width: 56px; }
+.sc li small { margin-left: auto; color: var(--muted); font-size: 12px; }
+.sc li.me { background: rgba(255, 255, 255, 0.07); box-shadow: inset 3px 0 0 var(--tier); }
 @media (pointer: coarse) {
   .padBtn { display: inline-block; }
   .btn { min-height: 40px; }
@@ -162,9 +175,39 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
 </head>
 <body>
 <div class="stage">
+  <main class="field" id="field">
+    <canvas class="board" id="board" role="img" aria-label="Shap khela game board"></canvas>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <div class="dpad" id="dpad" hidden aria-label="Direction pad">
+      <button class="up" type="button" data-dx="0" data-dy="-1" aria-label="Up">&#9650;</button>
+      <button class="left" type="button" data-dx="-1" data-dy="0" aria-label="Left">&#9664;</button>
+      <button class="down" type="button" data-dx="0" data-dy="1" aria-label="Down">&#9660;</button>
+      <button class="right" type="button" data-dx="1" data-dy="0" aria-label="Right">&#9654;</button>
+    </div>
+    <div class="overlay" id="overlay">
+      <div class="ov-card">
+        <p class="ov-kicker" id="ovKicker">Arcade classic</p>
+        <h2 id="ovTitle">Shap khela</h2>
+        <p id="ovText">Eat to grow and evolve. Chain 5 pickups for Frenzy. Keep your health up and avoid poison and bombs.</p>
+        <div class="ov-stats" id="ovStats" hidden></div>
+        <div class="seg" id="diffSeg" role="radiogroup" aria-label="Difficulty">
+          <button type="button" role="radio" data-d="easy" aria-checked="false">Easy</button>
+          <button type="button" role="radio" data-d="normal" aria-checked="true">Normal</button>
+          <button type="button" role="radio" data-d="hard" aria-checked="false">Hard</button>
+        </div>
+        <button class="btn primary" id="ovBtn" type="button">Play</button>
+        <p class="hint hint-keys">Arrow keys or WASD to steer &nbsp;·&nbsp; Space to pause</p>
+        <p class="hint hint-touch">Swipe on the board to steer</p>
+        <div class="lg scorecard" id="scoreCard" hidden></div>
+        <div class="legend" id="legend"></div>
+        <div class="tiers" id="tierStrip" aria-label="Snake levels"></div>
+      </div>
+    </div>
+  </main>
+
   <header class="hud">
     <div class="tier">
-      <div class="tier-top"><span class="tier-name" id="tierName">Hatchling</span><span class="lv" id="lvEl">LV 1</span><span class="status" id="statusEl" hidden></span></div>
+      <div class="tier-top"><span class="tier-name" id="tierName">Hatchling</span><span class="lv" id="lvEl">LV 1</span></div>
       <div class="bar" role="progressbar" aria-label="Level progress"><i id="xpFill"></i></div>
     </div>
     <div class="hp" id="hpWrap" role="group" aria-label="Health">
@@ -185,29 +228,6 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       <button class="btn" id="fsBtn" type="button">Full</button>
     </div>
   </header>
-
-  <main class="field" id="field">
-    <canvas class="board" id="board" role="img" aria-label="Shap khela game board"></canvas>
-    <div class="dpad" id="dpad" hidden aria-label="Direction pad">
-      <button class="up" type="button" data-dx="0" data-dy="-1" aria-label="Up">&#9650;</button>
-      <button class="left" type="button" data-dx="-1" data-dy="0" aria-label="Left">&#9664;</button>
-      <button class="down" type="button" data-dx="0" data-dy="1" aria-label="Down">&#9660;</button>
-      <button class="right" type="button" data-dx="1" data-dy="0" aria-label="Right">&#9654;</button>
-    </div>
-    <div class="overlay" id="overlay">
-      <div class="ov-card">
-        <p class="ov-kicker" id="ovKicker">Arcade classic</p>
-        <h2 id="ovTitle">Shap khela</h2>
-        <p id="ovText">Eat to grow and evolve. Keep your health up, and stay away from poison and bombs.</p>
-        <div class="ov-stats" id="ovStats" hidden></div>
-        <button class="btn primary" id="ovBtn" type="button">Play</button>
-        <p class="hint hint-keys">Arrow keys or WASD to steer &nbsp;·&nbsp; Space to pause</p>
-        <p class="hint hint-touch">Swipe on the board to steer</p>
-        <div class="legend" id="legend"></div>
-        <div class="tiers" id="tierStrip" aria-label="Snake levels"></div>
-      </div>
-    </div>
-  </main>
 </div>
 
 <script>
@@ -237,23 +257,34 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     { name: 'Leviathan', head: '#ffffff', tail: '#ffb000' }
   ];
   var ITEMS = {
-    apple:  { label: 'Apple', note: '+10 points', glow: '#ff6a55', grow: 1, xp: 1, pts: 10, group: 'eat' },
-    orange: { label: 'Orange', note: '+15 points', glow: '#ffa63d', grow: 1, xp: 1, pts: 15, group: 'eat' },
-    grape:  { label: 'Grapes', note: '+25 points, grows 2 (level 2+)', glow: '#a779ff', grow: 2, xp: 2, pts: 25, group: 'eat' },
-    star:   { label: 'Golden star', note: '+50 bonus, vanishes fast', glow: '#ffd166', grow: 1, xp: 3, pts: 50, group: 'eat' },
-    heart:  { label: 'Heart', note: 'Restores 25 health', glow: '#ff5c9a', grow: 0, xp: 0, pts: 5, group: 'eat' },
-    frost:  { label: 'Frost', note: 'Slows the snake for 6s (level 2+)', glow: '#8fe3ff', grow: 0, xp: 1, pts: 10, group: 'eat' },
+    apple:  { label: 'Apple', note: '+10 points', glow: '#ff6a55', grow: 1, xp: 1, pts: 10, group: 'food' },
+    orange: { label: 'Orange', note: '+15 points', glow: '#ffa63d', grow: 1, xp: 1, pts: 15, group: 'food' },
+    grape:  { label: 'Grapes', note: '+25 points, grows 2 (level 2+)', glow: '#a779ff', grow: 2, xp: 2, pts: 25, group: 'food' },
+    star:   { label: 'Golden star', note: '+50 bonus, vanishes fast', glow: '#ffd166', grow: 1, xp: 3, pts: 50, group: 'food' },
+    heart:  { label: 'Heart', note: 'Restores 25 health', glow: '#ff5c9a', grow: 0, xp: 0, pts: 5, group: 'food' },
+    gem:    { label: 'Gem', note: 'Double points for 9s', glow: '#2de2c4', grow: 0, xp: 1, pts: 10, group: 'power' },
+    shield: { label: 'Shield', note: 'Blocks one deadly hit (level 2+)', glow: '#4da3ff', grow: 0, xp: 1, pts: 10, group: 'power' },
+    magnet: { label: 'Magnet', note: 'Pulls pickups to you for 10s (level 2+)', glow: '#ff7a8a', grow: 0, xp: 1, pts: 10, group: 'power' },
+    frost:  { label: 'Frost', note: 'Slows the snake for 6s (level 2+)', glow: '#8fe3ff', grow: 0, xp: 1, pts: 10, group: 'power' },
     poison: { label: 'Poison flask', note: 'Costs 20 health', glow: '#7bff5a', grow: 0, xp: 0, pts: 0, group: 'avoid' },
     bomb:   { label: 'Bomb', note: 'Instant game over', glow: '#ff2a45', grow: 0, xp: 0, pts: 0, group: 'avoid' }
   };
-  var COMBO_WINDOW = 3000, POISON_DMG = 20, HEAL = 25, FROST_MS = 6000;
+  var COMBO_WINDOW = 3000, POISON_DMG = 20, HEAL = 25, FROST_MS = 6000, MAGNET_MS = 10000, GEM_MS = 9000, FRENZY_MS = 7000;
+  var DIFFS = {
+    easy:   { name: 'Easy',   speed: 1.18, hazard: 0.6, dmg: 0.6, score: 0.8 },
+    normal: { name: 'Normal', speed: 1,    hazard: 1,   dmg: 1,   score: 1 },
+    hard:   { name: 'Hard',   speed: 0.86, hazard: 1.5, dmg: 1.4, score: 1.3 }
+  };
   function tierOf(level) { return TIERS[Math.min(level, TIERS.length) - 1]; }
   function need(level) { return 5 + 2 * level; }
   function maxHpFor(level) { return 100 + 10 * (level - 1); }
-  function speedFor(level) { return Math.max(60, 135 - (level - 1) * 6); }
+  function speedFor(level) { return Math.max(50, Math.round((135 - (level - 1) * 6) * DIFF().speed)); }
 
   function rgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
-  function rgba(h, a) { var c = rgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function rgba(h, a) {
+    if (h.charAt(0) === 'h') return h.replace('hsl(', 'hsla(').replace(')', ',' + a + ')');
+    var c = rgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+  }
   var HEAD = rgb(C.head), TAIL = rgb(C.tail);
   function mix(t, a) {
     return 'rgba(' + Math.round(lerp(HEAD[0], TAIL[0], t)) + ',' + Math.round(lerp(HEAD[1], TAIL[1], t)) + ',' +
@@ -276,6 +307,24 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
   var best = parseInt(store.get('shapkhela.best', '0'), 10) || 0;
   var sfxOn = store.get('shapkhela.sfx', '1') === '1';
   var musicOn = store.get('shapkhela.music', '1') === '1';
+  var diffKey = store.get('shapkhela.diff', 'normal');
+  if (!DIFFS[diffKey]) diffKey = 'normal';
+  function DIFF() { return DIFFS[diffKey]; }
+  function loadScores() {
+    try { var a = JSON.parse(store.get('shapkhela.scores', '[]')); return Array.isArray(a) ? a.filter(function (e) { return e && typeof e.s === 'number'; }) : []; }
+    catch (e) { return []; }
+  }
+  function recordScore() {
+    if (G.score <= 0) return 0;
+    var list = loadScores(), entry = { s: G.score, l: G.level, d: diffKey, t: Date.now() };
+    list.push(entry);
+    list.sort(function (a, b) { return b.s - a.s; });
+    list = list.slice(0, 5);
+    store.set('shapkhela.scores', JSON.stringify(list));
+    return list.indexOf(entry) >= 0 || list.some(function (e) { return e.t === entry.t; }) ? entry.t : 0;
+  }
+  function fmtTime(ms) { var t = Math.floor(ms / 1000); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+  function buzz(p) { if (!sfxOn) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignore */ } }
 
   /* ---------- audio: all synthesized with Web Audio ---------- */
   var Au = {
@@ -363,6 +412,40 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       Au.tone({ freq: 277, slide: 80, type: 'square', dur: 0.4, vol: 0.1 });
       Au.noise({ type: 'bandpass', freq: 900, slide: 200, dur: 0.35, vol: 0.14 });
     },
+    shield: function () {
+      if (!this.on()) return;
+      [64, 71, 76, 83].forEach(function (m, i) {
+        Au.tone({ freq: mtof(m), type: 'triangle', dur: 0.22, vol: 0.14, delay: i * 0.05 });
+        Au.tone({ freq: mtof(m + 12), type: 'sine', dur: 0.2, vol: 0.06, delay: i * 0.05 });
+      });
+    },
+    shieldBreak: function () {
+      if (!this.on()) return;
+      Au.noise({ type: 'bandpass', freq: 3000, slide: 300, dur: 0.35, vol: 0.3 });
+      Au.tone({ freq: 880, slide: 220, type: 'sawtooth', dur: 0.3, vol: 0.15 });
+      Au.tone({ freq: mtof(88), type: 'sine', dur: 0.2, vol: 0.1, delay: 0.02 });
+    },
+    magnet: function () {
+      if (!this.on()) return;
+      Au.tone({ freq: 200, slide: 900, type: 'sawtooth', dur: 0.35, vol: 0.1 });
+      Au.tone({ freq: 100, slide: 450, type: 'square', dur: 0.35, vol: 0.06 });
+    },
+    gem: function () {
+      if (!this.on()) return;
+      [79, 83, 86, 91, 95].forEach(function (m, i) {
+        Au.tone({ freq: mtof(m), type: 'triangle', dur: 0.16, vol: 0.12, delay: i * 0.045 });
+        Au.tone({ freq: mtof(m + 12), type: 'sine', dur: 0.12, vol: 0.05, delay: i * 0.045 });
+      });
+    },
+    frenzy: function () {
+      if (!this.on()) return;
+      [60, 64, 67, 72, 76, 79, 84, 88].forEach(function (m, i) {
+        Au.tone({ freq: mtof(m), type: 'square', dur: 0.1, vol: 0.1, delay: i * 0.045 });
+        Au.tone({ freq: mtof(m - 12), type: 'triangle', dur: 0.12, vol: 0.16, delay: i * 0.045 });
+      });
+      Au.noise({ type: 'highpass', freq: 6000, dur: 0.5, vol: 0.08 });
+    },
+    frenzyEnd: function () { if (this.on()) Au.tone({ freq: 700, slide: 180, type: 'triangle', dur: 0.4, vol: 0.14 }); },
     hazard: function () { if (this.on()) Au.tone({ freq: 120, slide: 70, type: 'sawtooth', dur: 0.14, vol: 0.06 }); },
     beat: function () {
       if (!this.on()) return;
@@ -424,7 +507,7 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     stop: function () { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
     pump: function () {
       var c = Au.ctx; if (!c) return;
-      var bpm = Math.min(172, 100 + G.level * 7), dur = 60 / bpm / 2;
+      var bpm = Math.min(172, 100 + G.level * 7) + (G.frenzyT > 0 ? 24 : 0), dur = 60 / bpm / 2;
       while (this.next < c.currentTime + 0.15) {
         this.play(this.i, this.next, dur);
         this.next += dur;
@@ -446,7 +529,8 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     items: [], score: 0, foods: 0, level: 1, xp: 0, health: 100, maxHealth: 100,
     combo: 0, comboT: 0, acc: 0, stepMs: 135, slow: 0, poisonT: 0,
     shake: 0, flash: 0, flashColor: '#ff4d6d', deadT: 0, time: 0, sinceBonus: 0,
-    hazardCd: 0, healCd: 3000, frostCd: 20000, lowT: 0, banner: null, why: '', newBest: false,
+    hazardCd: 0, healCd: 3000, powerCd: 9000, lowT: 0, banner: null, why: '', newBest: false,
+    shield: false, magnetT: 0, magnetAcc: 0, gemT: 0, frenzyT: 0, trailT: 0, timePlayed: 0, maxLen: 3, rankT: 0,
     particles: [], floats: [], rings: []
   };
   function copySnake(a) { return a.map(function (s) { return { x: s.x, y: s.y }; }); }
@@ -521,7 +605,7 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
   function addItem(type, life, minHead, avoidItems) {
     var c = pickCell(minHead || 0, !!avoidItems);
     if (!c) return null;
-    var it = { type: type, x: c.x, y: c.y, born: G.time, life: life || 0, max: life || 0 };
+    var it = { type: type, x: c.x, y: c.y, rx: c.x, ry: c.y, born: G.time, life: life || 0, max: life || 0 };
     G.items.push(it);
     return it;
   }
@@ -532,11 +616,11 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     return 'apple';
   }
   function targets() {
-    var area = G.cols * G.rows, sc = Math.max(1, area / 480);
+    var area = G.cols * G.rows, sc = Math.max(1, area / 480), hz = DIFF().hazard;
     return {
-      food: Math.min(5, 2 + Math.round(area / 260)),
-      poison: Math.min(8, Math.round((1 + Math.floor(G.level / 2)) * sc * 0.8)),
-      bomb: Math.min(8, Math.round((1 + Math.floor((G.level - 1) / 2)) * sc * 0.8))
+      food: Math.min(8, 2 + Math.round(area / 260) + (G.frenzyT > 0 ? 3 : 0)),
+      poison: Math.min(10, Math.max(1, Math.round((1 + Math.floor(G.level / 2)) * sc * 0.8 * hz))),
+      bomb: Math.min(10, Math.max(1, Math.round((1 + Math.floor((G.level - 1) / 2)) * sc * 0.8 * hz)))
     };
   }
   function maintain(dt, fillAll) {
@@ -557,10 +641,15 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       G.healCd = 3000;
       if (G.health < G.maxHealth * 0.7 && !countType('heart') && Math.random() < 0.6) addItem('heart', 12000);
     }
-    G.frostCd -= dt;
-    if (G.frostCd <= 0) {
-      G.frostCd = 22000 + rnd(12000);
-      if (G.level >= 2 && !countType('frost')) addItem('frost', 9000);
+    G.powerCd -= dt;
+    if (G.powerCd <= 0) {
+      G.powerCd = 16000 + rnd(10000);
+      if (!countType('frost') && !countType('shield') && !countType('magnet') && !countType('gem')) {
+        var pool = G.level >= 2 ? ['gem', 'shield', 'magnet', 'frost'] : ['gem'];
+        var pk = pool[rnd(pool.length)];
+        addItem(pk, (pk === 'shield' || pk === 'magnet') ? 11000 : 9000);
+        Sfx.bonusAppear();
+      }
     }
   }
   function expireItems(dt) {
@@ -602,24 +691,39 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     if (!silent && G.score !== lastScore) pop(scoreEl);
     lastScore = G.score;
   }
-  var lastSlowSec = 0;
-  function setStatus() {
-    var s = G.slow > 0 ? Math.ceil(G.slow / 1000) : 0;
-    if (s === lastSlowSec) return;
-    lastSlowSec = s;
-    statusEl.hidden = !s;
-    if (s) statusEl.textContent = 'Frost ' + s + 's';
+  var chipsEl = $('chips'), chipSig = '';
+  function setChips() {
+    var list = [];
+    if (G.shield) list.push(['Shield', '#4da3ff']);
+    if (G.magnetT > 0) list.push(['Magnet ' + Math.ceil(G.magnetT / 1000) + 's', '#ff7a8a']);
+    if (G.gemT > 0) list.push(['x2 ' + Math.ceil(G.gemT / 1000) + 's', '#2de2c4']);
+    if (G.frenzyT > 0) list.push(['Frenzy ' + Math.ceil(G.frenzyT / 1000) + 's', '#ffd166']);
+    if (G.slow > 0) list.push(['Frost ' + Math.ceil(G.slow / 1000) + 's', '#8fe3ff']);
+    var sig = list.map(function (c) { return c[0]; }).join('|');
+    if (sig === chipSig) return;
+    chipSig = sig;
+    chipsEl.innerHTML = list.map(function (c) { return '<span class="chip" style="--c:' + c[1] + '">' + c[0] + '</span>'; }).join('');
   }
 
   /* ---------- overlay ---------- */
   var ov = $('overlay'), ovKicker = $('ovKicker'), ovTitle = $('ovTitle'), ovText = $('ovText'), ovStats = $('ovStats');
-  var ovBtn = $('ovBtn'), pauseBtn = $('pauseBtn'), legend = $('legend'), tierStrip = $('tierStrip');
+  var ovBtn = $('ovBtn'), pauseBtn = $('pauseBtn'), legend = $('legend'), tierStrip = $('tierStrip'), scoreCard = $('scoreCard'), diffSeg = $('diffSeg');
+  function scoreCardHtml(hi) {
+    var list = loadScores();
+    if (!list.length) return '';
+    return '<h3>Top scores</h3><ol class="sc">' + list.map(function (e, i) {
+      return '<li' + (hi && e.t === hi ? ' class="me"' : '') + '><span>' + (i + 1) + '</span><b>' + e.s + '</b><small>LV ' + e.l + ' · ' + (DIFFS[e.d] || DIFFS.normal).name + '</small></li>';
+    }).join('') + '</ol>';
+  }
   function showOverlay(kind) {
     ov.hidden = false;
     legend.hidden = tierStrip.hidden = (kind !== 'ready');
+    diffSeg.hidden = (kind === 'paused');
+    var sc = kind === 'paused' ? '' : scoreCardHtml(kind === 'over' ? G.rankT : 0);
+    scoreCard.innerHTML = sc; scoreCard.hidden = !sc;
     if (kind === 'ready') {
       ovKicker.textContent = 'Arcade classic'; ovTitle.textContent = 'Shap khela';
-      ovText.textContent = 'Eat to grow and evolve. Keep your health up, and stay away from poison and bombs.';
+      ovText.textContent = 'Eat to grow and evolve. Chain 5 pickups for Frenzy. Keep your health up and avoid poison and bombs.';
       ovStats.hidden = true; ovBtn.textContent = 'Play';
     } else if (kind === 'paused') {
       ovKicker.textContent = 'Taking a breather'; ovTitle.textContent = 'Paused';
@@ -629,7 +733,7 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       ovKicker.textContent = G.newBest ? 'New best score' : G.why;
       ovTitle.textContent = 'Game over';
       ovText.textContent = (G.newBest ? G.why + '. ' : '') + 'You reached level ' + G.level + ' as a ' + tierOf(G.level).name + '.';
-      ovStats.innerHTML = '<div><span>Score</span><b>' + G.score + '</b></div><div><span>Best</span><b>' + best + '</b></div><div><span>Level</span><b>' + G.level + '</b></div>';
+      ovStats.innerHTML = '<div><span>Score</span><b>' + G.score + '</b></div><div><span>Best</span><b>' + best + '</b></div><div><span>Level</span><b>' + G.level + '</b></div><div><span>Length</span><b>' + G.maxLen + '</b></div><div><span>Time</span><b>' + fmtTime(G.timePlayed) + '</b></div>';
       ovStats.hidden = false; ovBtn.textContent = 'Play again';
     }
   }
@@ -643,11 +747,12 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     G.score = 0; G.foods = 0; G.level = 1; G.xp = 0; G.maxHealth = maxHpFor(1); G.health = G.maxHealth;
     G.combo = 0; G.comboT = 0; G.acc = 0; G.stepMs = speedFor(1); G.slow = 0; G.poisonT = 0;
     G.shake = 0; G.flash = 0; G.deadT = 0; G.sinceBonus = 0; G.newBest = false; G.why = '';
-    G.hazardCd = 0; G.healCd = 3000; G.frostCd = 20000; G.lowT = 0; G.banner = null;
+    G.hazardCd = 0; G.healCd = 3000; G.powerCd = 9000; G.lowT = 0; G.banner = null;
+    G.shield = false; G.magnetT = 0; G.magnetAcc = 0; G.gemT = 0; G.frenzyT = 0; G.trailT = 0; G.timePlayed = 0; G.maxLen = 3; G.rankT = 0;
     G.particles = []; G.floats = []; G.rings = [];
     setTierColors(1);
     maintain(0, true);
-    lastSlowSec = 0; setStatus();
+    chipSig = '\u0000'; setChips();
     setHud(true);
   }
   function start() {
@@ -686,6 +791,7 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     G.shake = reason === 'bomb' ? 700 : 450; G.flash = 1; G.flashColor = reason === 'bomb' ? '#ff8a3d' : C.danger;
     G.old = copySnake(G.snake);
     Music.stop(); Sfx.die(reason === 'bomb');
+    G.shield = false; G.magnetT = 0; G.gemT = 0; G.frenzyT = 0; G.slow = 0; buzz([60, 40, 160]);
     var h = G.snake[0];
     if (reason === 'bomb') { burst(h.x, h.y, '#ff8a3d', 46, 10); burst(h.x, h.y, '#ffd166', 24, 7); ring(h.x, h.y, '#ff8a3d'); }
     for (var i = 0; i < G.snake.length; i++) {
@@ -693,10 +799,13 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       burst(s.x, s.y, i === 0 ? C.head : mixHex(i / Math.max(1, G.snake.length - 1)), i === 0 ? 22 : 4, 6);
     }
     if (G.score > best) { best = G.score; G.newBest = true; store.set('shapkhela.best', String(best)); }
+    G.rankT = recordScore();
     setHud(true);
   }
 
   function hurt(n) {
+    if (G.shield) { useShield('poison'); return; }
+    n = Math.round(n * DIFF().dmg); buzz(60);
     G.health -= n; G.poisonT = 900; G.combo = 0; G.comboT = 0;
     G.score = Math.max(0, G.score - 10);
     G.shake = 240; G.flash = 0.7; G.flashColor = '#7bff5a';
@@ -723,27 +832,68 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     G.banner = { title: 'Level ' + G.level, sub: evolved ? 'You evolved into a ' + t.name : 'Stronger and faster', color: t.head, life: 0, max: 2200 };
     G.flash = 0.45; G.flashColor = t.head;
     burst(h.x, h.y, t.head, 40, 8); ring(h.x, h.y, t.head);
-    Sfx.level(G.level);
+    Sfx.level(G.level); buzz([30, 40, 60]);
   }
 
+  function mult() { return (G.gemT > 0 ? 2 : 1) * (G.frenzyT > 0 ? 2 : 1); }
+  function pts(base) { return Math.round(base * mult() * DIFF().score); }
+  function useShield(reason) {
+    G.shield = false;
+    var h = G.snake[0];
+    burst(h.x, h.y, '#4da3ff', 30, 8); ring(h.x, h.y, '#4da3ff');
+    floatText(h.x, h.y, reason === 'wall' ? 'WARP!' : 'SHIELD!', '#4da3ff');
+    G.flash = 0.35; G.flashColor = '#4da3ff'; G.shake = 200;
+    Sfx.shieldBreak(); buzz(40);
+  }
+  function startFrenzy() {
+    G.frenzyT = FRENZY_MS;
+    var h = G.snake[0];
+    G.banner = { title: 'Frenzy!', sub: 'Double points and a rainbow snake', color: C.gold, life: 0, max: 1800 };
+    G.flash = 0.4; G.flashColor = C.gold;
+    burst(h.x, h.y, C.gold, 36, 9); ring(h.x, h.y, C.gold);
+    Sfx.frenzy(); buzz([30, 40, 30]);
+  }
+  function magnetPull() {
+    var h = G.snake[0], occ = {}, i;
+    for (i = 0; i < G.snake.length; i++) occ[G.snake[i].x + ',' + G.snake[i].y] = 1;
+    for (i = 0; i < G.items.length; i++) occ[G.items[i].x + ',' + G.items[i].y] = 1;
+    for (i = 0; i < G.items.length; i++) {
+      var it = G.items[i];
+      if (ITEMS[it.type].group === 'avoid') continue;
+      var dx = h.x - it.x, dy = h.y - it.y, dist = Math.abs(dx) + Math.abs(dy);
+      if (dist > 7 || dist <= 1) continue;
+      var moves = Math.abs(dx) >= Math.abs(dy) ? [[Math.sign(dx), 0], [0, Math.sign(dy)]] : [[0, Math.sign(dy)], [Math.sign(dx), 0]];
+      for (var m = 0; m < 2; m++) {
+        var mx = moves[m][0], my = moves[m][1];
+        if (!mx && !my) continue;
+        var tx = it.x + mx, ty = it.y + my;
+        if (!occ[tx + ',' + ty]) { delete occ[it.x + ',' + it.y]; occ[tx + ',' + ty] = 1; it.x = tx; it.y = ty; break; }
+      }
+    }
+  }
   function consume(it) {
     var def = ITEMS[it.type], h = G.snake[0], k = it.type;
-    if (k === 'bomb') { die('bomb'); return; }
+    if (k === 'bomb') {
+      if (G.shield) { useShield('bomb'); burst(h.x, h.y, '#ff8a3d', 40, 9); ring(h.x, h.y, '#ff8a3d'); G.shake = 350; return; }
+      die('bomb'); return;
+    }
     if (k === 'poison') { hurt(POISON_DMG); return; }
     if (k === 'apple' || k === 'orange' || k === 'grape') {
       G.combo = (G.comboT > 0) ? Math.min(G.combo + 1, 8) : 1;
       G.comboT = COMBO_WINDOW;
-      var pts = def.pts * G.combo;
-      G.score += pts; G.foods++;
+      var p = pts(def.pts * G.combo);
+      G.score += p; G.foods++;
       burst(h.x, h.y, def.glow, 14 + G.combo * 2, 6); ring(h.x, h.y, def.glow);
-      floatText(h.x, h.y, '+' + pts, G.combo > 1 ? C.gold : C.text);
-      Sfx.eat(G.combo, k);
+      floatText(h.x, h.y, '+' + p, (mult() > 1 || G.combo > 1) ? C.gold : C.text);
+      Sfx.eat(G.combo, k); buzz(10);
       G.sinceBonus++;
       if (G.sinceBonus >= 4 && !countType('star')) { G.sinceBonus = 0; addItem('star', 7000); Sfx.bonusAppear(); }
+      if (G.combo === 5 && G.frenzyT <= 0) startFrenzy();
     } else if (k === 'star') {
-      G.score += def.pts;
-      burst(h.x, h.y, C.gold, 30, 8); ring(h.x, h.y, C.gold); floatText(h.x, h.y, '+' + def.pts, C.gold);
-      Sfx.bonus();
+      var sp = pts(def.pts);
+      G.score += sp;
+      burst(h.x, h.y, C.gold, 30, 8); ring(h.x, h.y, C.gold); floatText(h.x, h.y, '+' + sp, C.gold);
+      Sfx.bonus(); buzz(20);
     } else if (k === 'heart') {
       G.health = Math.min(G.maxHealth, G.health + HEAL); G.score += def.pts;
       burst(h.x, h.y, C.heart, 22, 6); ring(h.x, h.y, C.heart); floatText(h.x, h.y, '+' + HEAL + ' HP', C.heart);
@@ -752,6 +902,18 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       G.slow = FROST_MS; G.score += def.pts;
       burst(h.x, h.y, '#8fe3ff', 26, 7); ring(h.x, h.y, '#8fe3ff'); floatText(h.x, h.y, 'SLOW', '#8fe3ff');
       Sfx.frost();
+    } else if (k === 'shield') {
+      G.shield = true; G.score += def.pts;
+      burst(h.x, h.y, '#4da3ff', 26, 7); ring(h.x, h.y, '#4da3ff'); floatText(h.x, h.y, 'SHIELD', '#4da3ff');
+      Sfx.shield();
+    } else if (k === 'magnet') {
+      G.magnetT = MAGNET_MS; G.score += def.pts;
+      burst(h.x, h.y, '#ff7a8a', 26, 7); ring(h.x, h.y, '#ff7a8a'); floatText(h.x, h.y, 'MAGNET', '#ff7a8a');
+      Sfx.magnet();
+    } else if (k === 'gem') {
+      G.gemT = GEM_MS; G.score += def.pts;
+      burst(h.x, h.y, '#2de2c4', 28, 8); ring(h.x, h.y, '#2de2c4'); floatText(h.x, h.y, 'x2 POINTS', '#2de2c4');
+      Sfx.gem();
     }
     addXp(def.xp);
     setHud();
@@ -760,16 +922,24 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
   function step() {
     if (G.queue.length) G.dir = G.queue.shift();
     var h = G.snake[0], nx = h.x + G.dir.x, ny = h.y + G.dir.y;
+    if (nx < 0 || ny < 0 || nx >= G.cols || ny >= G.rows) {
+      if (G.shield) { nx = (nx + G.cols) % G.cols; ny = (ny + G.rows) % G.rows; useShield('wall'); }
+      else { die('wall'); return; }
+    }
     var ii = itemAt(nx, ny), it = ii >= 0 ? G.items[ii] : null;
     if (it && ITEMS[it.type].grow) G.grow += ITEMS[it.type].grow;
     var pop = G.grow <= 0;
     var body = pop ? G.snake.slice(0, -1) : G.snake;
-    var hit = nx < 0 || ny < 0 || nx >= G.cols || ny >= G.rows;
-    if (hit) { die('wall'); return; }
-    for (var i = 0; i < body.length; i++) if (body[i].x === nx && body[i].y === ny) { die('self'); return; }
+    for (var i = 0; i < body.length; i++) {
+      if (body[i].x === nx && body[i].y === ny) {
+        if (G.shield) { useShield('self'); break; }
+        die('self'); return;
+      }
+    }
     G.old = copySnake(G.snake);
     G.snake.unshift({ x: nx, y: ny });
     if (pop) G.snake.pop(); else G.grow--;
+    if (G.snake.length > G.maxLen) G.maxLen = G.snake.length;
     if (it) { G.items.splice(ii, 1); consume(it); }
   }
 
@@ -788,13 +958,37 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
   }
 
   /* ---------- update ---------- */
-  function effStep() { return G.stepMs * (G.slow > 0 ? 1.7 : 1); }
+  function effStep() { return G.stepMs * (G.slow > 0 ? 1.7 : 1) * (G.frenzyT > 0 ? 0.92 : 1); }
   function update(dt) {
     G.time += dt;
     var i, p;
+    for (i = 0; i < G.items.length; i++) {
+      p = G.items[i];
+      var kk = Math.min(1, dt / 90);
+      p.rx += (p.x - p.rx) * kk; p.ry += (p.y - p.ry) * kk;
+    }
     if (G.state === 'playing') {
+      G.timePlayed += dt;
+      if (G.frenzyT > 0 && G.comboT > 0) G.comboT = Math.max(G.comboT, 1200);
       if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) { G.comboT = 0; G.combo = 0; setHud(true); } }
-      if (G.slow > 0) { G.slow = Math.max(0, G.slow - dt); setStatus(); }
+      if (G.slow > 0) G.slow = Math.max(0, G.slow - dt);
+      if (G.gemT > 0) G.gemT = Math.max(0, G.gemT - dt);
+      if (G.magnetT > 0) {
+        G.magnetT = Math.max(0, G.magnetT - dt); G.magnetAcc += dt;
+        if (G.magnetAcc >= 210) { G.magnetAcc = 0; magnetPull(); }
+      }
+      if (G.frenzyT > 0) {
+        G.frenzyT -= dt;
+        if (!reduce) {
+          G.trailT -= dt;
+          if (G.trailT <= 0) {
+            G.trailT = 55;
+            var tl = G.snake[G.snake.length - 1];
+            G.particles.push({ x: tl.x + 0.5, y: tl.y + 0.5, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, life: 0, max: 520, color: 'hsl(' + Math.floor((G.time / 5) % 360) + ', 90%, 62%)', size: 0.14 });
+          }
+        }
+        if (G.frenzyT <= 0) { G.frenzyT = 0; Sfx.frenzyEnd(); floatText(G.snake[0].x, G.snake[0].y, 'Frenzy over', C.gold); }
+      }
       if (G.poisonT > 0) G.poisonT = Math.max(0, G.poisonT - dt);
       expireItems(dt); maintain(dt);
       if (G.health / G.maxHealth < 0.25) { G.lowT -= dt; if (G.lowT <= 0) { G.lowT = 900; Sfx.beat(); } }
@@ -804,6 +998,7 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       G.deadT += dt;
       if (G.deadT > 900) { G.state = 'over'; showOverlay('over'); pauseBtn.textContent = 'Pause'; if (G.newBest) Sfx.hi(); }
     }
+    setChips();
     if (G.banner) { G.banner.life += dt; if (G.banner.life >= G.banner.max) G.banner = null; }
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt);
     if (G.flash > 0) G.flash = Math.max(0, G.flash - dt / 380);
@@ -889,6 +1084,41 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
         c.stroke(); c.restore();
       }
       c.fillStyle = '#8fe3ff'; c.beginPath(); c.arc(0, 0, r * 0.26, 0, Math.PI * 2); c.fill();
+    } else if (type === 'shield') {
+      var ss = 1 + 0.05 * Math.sin(t / 200);
+      c.scale(ss, ss);
+      c.beginPath();
+      c.moveTo(0, -r * 1.25); c.lineTo(r * 1.05, -r * 0.8); c.lineTo(r * 0.95, r * 0.15);
+      c.quadraticCurveTo(r * 0.7, r * 0.95, 0, r * 1.3);
+      c.quadraticCurveTo(-r * 0.7, r * 0.95, -r * 0.95, r * 0.15);
+      c.lineTo(-r * 1.05, -r * 0.8); c.closePath();
+      var sg = c.createLinearGradient(0, -r, 0, r); sg.addColorStop(0, '#9fd0ff'); sg.addColorStop(1, '#2f6fe0');
+      c.fillStyle = sg; c.fill();
+      c.strokeStyle = '#e6f2ff'; c.lineWidth = Math.max(1.5, size * 0.06); c.lineJoin = 'round'; c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(2, size * 0.08); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-r * 0.4, 0); c.lineTo(-r * 0.1, r * 0.35); c.lineTo(r * 0.45, -r * 0.35); c.stroke();
+    } else if (type === 'magnet') {
+      c.rotate(Math.sin(t / 400) * 0.15);
+      c.lineCap = 'butt'; c.lineJoin = 'round'; c.lineWidth = r * 0.55;
+      c.strokeStyle = '#e84a5f';
+      c.beginPath(); c.moveTo(-r * 0.8, r * 0.9); c.lineTo(-r * 0.8, -r * 0.1);
+      c.arc(0, -r * 0.1, r * 0.8, Math.PI, 0, false);
+      c.lineTo(r * 0.8, r * 0.9); c.stroke();
+      c.strokeStyle = '#e8eef7';
+      c.beginPath(); c.moveTo(-r * 0.8, r * 0.9); c.lineTo(-r * 0.8, r * 0.5); c.moveTo(r * 0.8, r * 0.9); c.lineTo(r * 0.8, r * 0.5); c.stroke();
+    } else if (type === 'gem') {
+      var gs = 1 + 0.06 * Math.sin(t / 160);
+      c.scale(gs, gs);
+      c.beginPath();
+      c.moveTo(-r * 0.7, -r * 0.7); c.lineTo(r * 0.7, -r * 0.7); c.lineTo(r * 1.15, -r * 0.1); c.lineTo(0, r * 1.2); c.lineTo(-r * 1.15, -r * 0.1); c.closePath();
+      var gg = c.createLinearGradient(-r, -r, r, r); gg.addColorStop(0, '#b9fff1'); gg.addColorStop(0.5, '#2de2c4'); gg.addColorStop(1, '#0f8f86');
+      c.fillStyle = gg; c.fill();
+      c.strokeStyle = '#e8fffb'; c.lineWidth = Math.max(1.2, size * 0.05); c.lineJoin = 'round'; c.stroke();
+      c.beginPath();
+      c.moveTo(-r * 1.15, -r * 0.1); c.lineTo(r * 1.15, -r * 0.1);
+      c.moveTo(-r * 0.7, -r * 0.7); c.lineTo(-r * 0.3, -r * 0.1); c.lineTo(0, r * 1.2);
+      c.moveTo(r * 0.7, -r * 0.7); c.lineTo(r * 0.3, -r * 0.1); c.lineTo(0, r * 1.2);
+      c.stroke();
     } else if (type === 'poison') {
       var neck = r * 0.32;
       c.fillStyle = '#cfe9d2'; c.fillRect(-neck, -r * 1.2, neck * 2, r * 0.75);
@@ -925,12 +1155,12 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
   function drawItems(cs) {
     for (var i = 0; i < G.items.length; i++) {
       var it = G.items[i], def = ITEMS[it.type];
-      var cx = (it.x + 0.5) * cs, cy = (it.y + 0.5) * cs;
+      var cx = (it.rx + 0.5) * cs, cy = (it.ry + 0.5) * cs;
       var born = Math.min(1, (G.time - it.born) / 320);
       var blink = (it.max && it.life < 2200 && Math.floor(G.time / 120) % 2) ? 0.35 : 1;
       ctx.globalAlpha = blink;
       drawItem(ctx, it.type, cx, cy, cs, G.time, easeOutBack(born));
-      if (it.max && def.group === 'eat') {
+      if (it.max && def.group !== 'avoid') {
         var frac = Math.max(0, it.life / it.max);
         ctx.strokeStyle = rgba(def.glow, 0.9); ctx.lineWidth = Math.max(2, cs * 0.07); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.arc(cx, cy, cs * 0.66, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); ctx.stroke();
@@ -946,23 +1176,28 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     var pts = [], i;
     for (i = 0; i < n; i++) {
       var to = G.snake[i], fr = G.old[i] || to;
+      if (Math.abs(to.x - fr.x) > 1.5 || Math.abs(to.y - fr.y) > 1.5) fr = to;
       pts.push({ x: (lerp(fr.x, to.x, t) + 0.5) * cs, y: (lerp(fr.y, to.y, t) + 0.5) * cs });
     }
     var dying = G.state === 'dying' || G.state === 'over';
     var blink = G.state === 'dying' && Math.floor(G.deadT / 90) % 2 === 1;
     var sick = G.poisonT > 0 && Math.floor(G.poisonT / 110) % 2 === 1;
     var wMul = 1 + 0.035 * (tierNo - 1);
+    var frenzy = G.frenzyT > 0 && !dying;
+    function segCol(k, i) { return frenzy ? 'hsl(' + Math.floor((G.time / 5 + i * 16) % 360) + ',90%,62%)' : mix(k); }
+    var headHue = 'hsl(' + Math.floor((G.time / 5) % 360) + ',95%,66%)';
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
     ctx.beginPath();
-    for (i = 0; i < n; i++) { if (i) ctx.lineTo(pts[i].x, pts[i].y); else ctx.moveTo(pts[i].x, pts[i].y); }
+    for (i = 0; i < n; i++) { if (i && near(pts[i], pts[i - 1], cs)) ctx.lineTo(pts[i].x, pts[i].y); else ctx.moveTo(pts[i].x, pts[i].y); }
     ctx.strokeStyle = dying ? rgba(C.danger, 0.12) : rgba(C.head, 0.09 + 0.02 * tierNo + 0.03 * Math.sin(G.time / 300));
     ctx.lineWidth = cs * 1.55 * wMul; ctx.stroke();
 
     for (i = n - 1; i >= 1; i--) {
       var k = n > 1 ? i / (n - 1) : 0;
+      if (!near(pts[i], pts[i - 1], cs)) continue;
       ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i - 1].x, pts[i - 1].y);
-      ctx.strokeStyle = blink ? rgba(C.danger, 1) : sick ? '#7bd35a' : mix(k);
+      ctx.strokeStyle = blink ? rgba(C.danger, 1) : sick ? '#7bd35a' : segCol(k, i);
       ctx.lineWidth = cs * (0.82 - 0.34 * k) * wMul;
       ctx.stroke();
     }
@@ -975,6 +1210,7 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     }
 
     var h = pts[0], d = G.dir, px = -d.y, py = d.x, hr = cs * 0.46 * wMul;
+    G.headPx = h;
     /* horns for higher tiers */
     if (tierNo >= 5 && !dying) {
       ctx.fillStyle = C.head;
@@ -988,7 +1224,7 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       }
     }
     var hg = ctx.createRadialGradient(h.x - d.x * hr * 0.2 - px * hr * 0.3, h.y - d.y * hr * 0.2 - py * hr * 0.3, hr * 0.1, h.x, h.y, hr * 1.1);
-    hg.addColorStop(0, '#f4fffa'); hg.addColorStop(0.45, blink ? C.danger : sick ? '#a8f08a' : C.head); hg.addColorStop(1, blink ? C.danger : sick ? '#5aa83c' : mix(0.15));
+    hg.addColorStop(0, '#f4fffa'); hg.addColorStop(0.45, blink ? C.danger : sick ? '#a8f08a' : frenzy ? headHue : C.head); hg.addColorStop(1, blink ? C.danger : sick ? '#5aa83c' : frenzy ? headHue : mix(0.15));
     ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(h.x, h.y, hr, 0, Math.PI * 2); ctx.fill();
 
     if (!dying) {
@@ -1013,6 +1249,25 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex2, ey2, cs * 0.14, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#0b1222'; ctx.beginPath(); ctx.arc(ex2 + d.x * cs * 0.045, ey2 + d.y * cs * 0.045, cs * 0.07, 0, Math.PI * 2); ctx.fill();
       }
+    }
+  }
+
+  function near(a, b, cs) { return Math.abs(a.x - b.x) <= cs * 2 && Math.abs(a.y - b.y) <= cs * 2; }
+  function drawAuras(cs) {
+    var h = G.headPx;
+    if (!h || G.state === 'dying' || G.state === 'over') return;
+    var pulse = 0.5 + 0.5 * Math.sin(G.time / 180);
+    if (G.magnetT > 0) {
+      ctx.save(); ctx.setLineDash([cs * 0.3, cs * 0.35]); ctx.lineDashOffset = -G.time / 20;
+      ctx.strokeStyle = rgba('#ff7a8a', 0.25 + 0.15 * pulse); ctx.lineWidth = Math.max(1.5, cs * 0.06);
+      ctx.beginPath(); ctx.arc(h.x, h.y, cs * 7, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    if (G.shield) {
+      var g = ctx.createRadialGradient(h.x, h.y, cs * 0.3, h.x, h.y, cs * 1.05);
+      g.addColorStop(0, rgba('#4da3ff', 0)); g.addColorStop(1, rgba('#4da3ff', 0.35 + 0.15 * pulse));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, cs * 1.05, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = rgba('#9fd0ff', 0.7 + 0.3 * pulse); ctx.lineWidth = Math.max(2, cs * 0.07);
+      ctx.beginPath(); ctx.arc(h.x, h.y, cs * 1.05, 0, Math.PI * 2); ctx.stroke();
     }
   }
 
@@ -1071,7 +1326,8 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
     if (boardCache) ctx.drawImage(boardCache, 0, 0);
     ctx.save(); ctx.translate(L.ox, L.oy);
     if (G.slow > 0) { ctx.fillStyle = 'rgba(143,227,255,0.07)'; ctx.fillRect(0, 0, G.cols * cs, G.rows * cs); }
-    drawItems(cs); drawSnake(cs); drawFx(cs); drawBanner(cs);
+    ctx.fillStyle = rgba(C.head, 0.045); ctx.fillRect(0, 0, G.cols * cs, G.rows * cs);
+    drawItems(cs); drawSnake(cs); drawAuras(cs); drawFx(cs); drawBanner(cs);
     ctx.restore();
     if (G.flash > 0 && !reduce) {
       ctx.fillStyle = rgba(G.flashColor, G.flash * 0.32);
@@ -1166,15 +1422,15 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
 
   /* ---------- legend (drawn with the same code as the game) ---------- */
   function buildLegend() {
-    var cols = { eat: [], avoid: [] };
-    Object.keys(ITEMS).forEach(function (k) { cols[ITEMS[k].group].push(k); });
+    var groups = { food: [], power: [], avoid: [] };
+    Object.keys(ITEMS).forEach(function (k) { groups[ITEMS[k].group].push(k); });
     function col(title, cls, keys) {
       return '<div class="lg ' + cls + '"><h3>' + title + '</h3><ul>' + keys.map(function (k) {
         return '<li><canvas width="68" height="68" data-item="' + k + '"></canvas><span><b>' + ITEMS[k].label + '</b><small>' + ITEMS[k].note + '</small></span></li>';
       }).join('') + '</ul></div>';
     }
-    legend.innerHTML = col('Eat these', 'good', cols.eat) +
-      '<div>' + col('Avoid these', 'bad', cols.avoid) +
+    legend.innerHTML = col('Food', 'good', groups.food) + col('Power-ups', 'good', groups.power) +
+      '<div>' + col('Avoid these', 'bad', groups.avoid) +
       '<div class="lg" style="margin-top:10px"><h3>Also deadly</h3><small style="color:var(--muted);font-size:13px">Walls and your own tail end the run instantly.</small></div></div>';
     Array.prototype.forEach.call(legend.querySelectorAll('canvas[data-item]'), function (c) {
       var x = c.getContext('2d'); x.scale(2, 2);
@@ -1184,9 +1440,20 @@ canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display:
       return '<span><i style="background:linear-gradient(90deg,' + t.head + ',' + t.tail + ')"></i>' + (i + 1) + ' ' + t.name + '</span>';
     }).join('');
   }
+  function paintDiff() {
+    Array.prototype.forEach.call(diffSeg.querySelectorAll('button'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-d') === diffKey)); });
+  }
+  diffSeg.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    Au.init();
+    diffKey = b.getAttribute('data-d'); store.set('shapkhela.diff', diffKey);
+    paintDiff(); Sfx.ui();
+  });
 
   /* ---------- boot ---------- */
   buildLegend();
+  paintDiff();
   paintToggles();
   function onResize() {
     if (G.state === 'ready') { pickGrid(); reset(); }
